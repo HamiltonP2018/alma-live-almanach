@@ -7,12 +7,12 @@
 **Anfitrionas IA para TikTok LIVE:** leen el chat, contestan con voz,
 se acuerdan de la gente y agradecen los regalos. Sin nadie frente a la cámara.
 
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
-![TikTokLive](https://img.shields.io/badge/TikTokLive-7.0-000000?logo=tiktok&logoColor=white)
-![Groq](https://img.shields.io/badge/cerebro-Groq%20·%20OpenRouter-F55036)
-![edge-tts](https://img.shields.io/badge/voz-edge--tts-0078D4)
-![SQLite](https://img.shields.io/badge/memoria-SQLite-003B57?logo=sqlite&logoColor=white)
-![Licencia MIT](https://img.shields.io/badge/licencia-MIT-yellow)
+![Python](docs/img/insignias/python.svg)
+![TikTokLive](docs/img/insignias/tiktoklive.svg)
+![Groq](docs/img/insignias/groq.svg)
+![edge-tts](docs/img/insignias/edge-tts.svg)
+![SQLite](docs/img/insignias/sqlite.svg)
+![Licencia MIT](docs/img/insignias/licencia-mit.svg)
 
 <img src="docs/img/overlay.jpg" width="300" alt="Alma al aire: el holograma hablando con subtítulos y el elenco abajo">
 
