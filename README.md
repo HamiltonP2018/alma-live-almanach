@@ -1,13 +1,97 @@
-# Alma, anfitriona IA en vivo
+<div align="center">
 
-Alma es un personaje holográfico que anima un live de TikTok:
-- lee el chat y contesta en voz alta,
-- se acuerda de la gente de un live a otro,
-- agradece los regalos,
-- saca tema cuando nadie escribe.
+<img src="docs/img/logo.png" width="110" alt="Búho de Project Almanach">
 
-Especificación: [RFC-002](../specs/feat/feat-002-anfitriona-ia.md) y [Plan-002](../specs/plans/plan-002-anfitriona-ia.md).
-El elenco está en [RFC-003](../specs/feat/feat-003-elenco-personajes.md) y [Plan-003](../specs/plans/plan-003-elenco-personajes.md).
+# Alma en vivo
+
+**Anfitrionas IA para TikTok LIVE:** leen el chat, contestan con voz,
+se acuerdan de la gente y agradecen los regalos. Sin nadie frente a la cámara.
+
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![TikTokLive](https://img.shields.io/badge/TikTokLive-7.0-000000?logo=tiktok&logoColor=white)
+![Groq](https://img.shields.io/badge/cerebro-Groq%20·%20OpenRouter-F55036)
+![edge-tts](https://img.shields.io/badge/voz-edge--tts-0078D4)
+![SQLite](https://img.shields.io/badge/memoria-SQLite-003B57?logo=sqlite&logoColor=white)
+![Licencia MIT](https://img.shields.io/badge/licencia-MIT-yellow)
+
+<img src="docs/img/overlay.jpg" width="300" alt="Alma al aire: el holograma hablando con subtítulos y el elenco abajo">
+
+</div>
+
+## El elenco
+
+<p align="center">
+  <img src="docs/img/elenco.jpg" width="720" alt="Alma, Celeste y Don Aurelio">
+</p>
+
+<p align="center"><b>Alma</b> · holograma cálido y curioso &nbsp;|&nbsp; <b>Celeste</b> · coqueta y carismática &nbsp;|&nbsp; <b>Don Aurelio</b> · viejo cascarrabias, sin filtro 🔞</p>
+
+El público cambia de personaje escribiendo `!alma`, `!celeste` o `!aurelio` en el chat.
+
+## ¿Qué hace?
+
+| | |
+|---|---|
+| 💬 **Contesta el chat con voz** | El cerebro (Groq, con respaldos) escribe la respuesta y edge-tts le pone voz, con subtítulos palabra a palabra |
+| 🧠 **Memoria** | Se acuerda de cada persona de un live a otro (SQLite). `!olvidame` borra lo que sabe de ti |
+| 🎭 **Elenco y personalidades** | Cara, clips y voz por personaje; la forma de hablar es aparte y se cambia en pleno live |
+| 🎁 **Regalos** | Los agradece con un clip de reacción; los grandes disparan una celebración |
+| 🤫 **Nunca se queda callada** | A los 25 s sin chat saca tema con datos verificados o una pregunta al público |
+| 🛡️ **Normas de TikTok** | Filtro de temas, esquiva fija de política, nada de cifras inventadas y pitido para las groserías |
+| 🎛️ **Panel de control** | Pausar, callar, hablar por el personaje, moderar, cambiar voces y editar personalidades |
+| 📱 **Desde el celular** | Con `--red`, el celular abre el overlay por Wi-Fi y TikTok lo transmite |
+
+<p align="center">
+  <img src="docs/img/panel.jpg" width="820" alt="Panel del live de Alma">
+</p>
+
+## Inicio rápido
+
+El bot usa el catálogo de regalos de la [radio](https://github.com/HamiltonP2018/radio-live-almanach) y lee las claves de un `.env` en la carpeta de arriba, así que clona los dos repos lado a lado:
+
+```bash
+mkdir almanach && cd almanach
+git clone https://github.com/HamiltonP2018/radio-live-almanach.git live
+git clone https://github.com/HamiltonP2018/alma-live-almanach.git anfitriona
+echo "GROQ_API_KEY=tu_clave" > .env          # gratis en console.groq.com
+cd anfitriona
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python anfitriona.py --simular    # prueba sin estar en vivo
+```
+
+Abre http://localhost:8766/simulador?silencio para escribirle como si fueras del público.
+Necesitas Python 3.10 o más nuevo y `ffmpeg` en el sistema (para el pitido de las groserías).
+
+```
+almanach/
+├── .env            ← GROQ_API_KEY (obligatoria), GEMINI_API_KEY y OPENROUTER_API_KEY (opcionales)
+├── live/           ← radio-live-almanach (catálogo de regalos)
+└── anfitriona/     ← este repo
+```
+
+<details>
+<summary><b>Contenido</b></summary>
+
+- [Elenco](#elenco)
+- [Probar sin estar en vivo](#probar-sin-estar-en-vivo)
+- [Alma Parche (sin filtro)](#alma-parche-sin-filtro)
+- [Siempre contesta](#siempre-contesta)
+- [En vivo](#en-vivo)
+- [Archivos](#archivos)
+- [Clips](#clips)
+- [Cómo decide a quién contestar](#cómo-decide-a-quién-contestar)
+- [Personalidades](#personalidades)
+- [Normas de TikTok y mensajes inapropiados](#normas-de-tiktok-y-mensajes-inapropiados)
+- [Medidas](#medidas-1-dic-2026)
+
+</details>
+
+**Diseño:** [RFC-001, motor de lives](docs/specs/arch-001-motor-lives-interactivos.md) ·
+[RFC-002, anfitriona IA](docs/specs/feat-002-anfitriona-ia.md) ([plan](docs/specs/plan-002-anfitriona-ia.md)) ·
+[RFC-003, elenco](docs/specs/feat-003-elenco-personajes.md) ([plan](docs/specs/plan-003-elenco-personajes.md))
+
+---
 
 ## Elenco
 
@@ -135,10 +219,13 @@ El panel (http://localhost:8766/admin) sirve para:
 | `elenco/<id>/` | Cada personaje: `personaje.json`, `ref.jpg`, `mini.jpg` (la foto de la barra de abajo), `clips/` y `prompts-veo.md`. `config.json` → `personaje` dice cuál está al aire |
 | `iniciativas.json` | Datos curiosos **verificados** que cuenta cuando nadie escribe. El modelo inventa datos si se le deja, así que solo cuenta estos |
 | `config.json` | Puerto, voz, modelos, tiempos, palabras bloqueadas extra |
-| `estado.db` | Memoria (SQLite): personas, mensajes y lives. En el chat, `!olvidame` borra a quien lo escribe |
-| `avatar/` | El avatar SVG viejo de Alma y las descargas originales de sus clips |
+| `estado.db` | Memoria (SQLite): personas, mensajes y lives. En el chat, `!olvidame` borra a quien lo escribe. No va a git |
+| `avatar/` | El avatar SVG viejo de Alma (las descargas originales de Veo no van a git) |
 | `overlay/` | `index.html` (lo que se transmite), `simulador.html`, `admin.html` |
-| `audio/` | Las últimas 30 respuestas en mp3. Se vacía al arrancar |
+| `audio/` | Las últimas 30 respuestas en mp3. Se vacía al arrancar. No va a git |
+| `muestras-voz/` | Muestras de las voces de edge-tts para elegir |
+| `docs/` | Las specs (RFC y planes) y las imágenes de este README |
+| `requirements.txt` | Las dependencias de Python |
 
 Las claves van en `../.env`: `GROQ_API_KEY` es obligatoria y `GEMINI_API_KEY` es un respaldo opcional. Los regalos (catálogo e imágenes) se leen de `../live/`.
 
@@ -222,3 +309,9 @@ Cuando saca tema sola y su respuesta trae cifras que no estaban en el dato del b
 - **Total:** de 2,5 a 4,5 s entre el comentario y la voz. Mientras tanto se ve la burbuja con el comentario y el clip de pensando.
 
 Las muestras de voces están en `muestras-voz/`. En http://localhost:8766/voces se oyen las 25 voces femeninas y las 25 masculinas (una por país más las multilingües), y la que elijas se le pone con un clic al personaje que está al aire.
+
+## Licencia
+
+El código está bajo la [licencia MIT](LICENSE).
+
+Hecho para [Project Almanach](https://www.tiktok.com/@projectalmanach) 🦉
