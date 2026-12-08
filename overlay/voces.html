@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voces del elenco</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px system-ui, sans-serif; background: #0a0d2e; color: #eef; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { margin: 0 0 16px; opacity: .7; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #141a52; border: 1px solid #2f3a8f; }
+  li.actual { border-color: #FFD60A; box-shadow: 0 0 0 1px #FFD60A; }
+  li .pais { flex: 1; }
+  li .pais b { display: block; font-size: 16px; }
+  li .pais small { opacity: .6; }
+  button { padding: 8px 14px; border-radius: 9px; border: 0; background: #262f8a; color: #fff; font: inherit; cursor: pointer; }
+  button:hover { background: #4CC9F0; color: #0a0d2e; }
+  button.usar { background: #FFD60A; color: #0a0d2e; font-weight: 700; }
+  li.actual button.usar { background: transparent; color: #FFD60A; cursor: default; }
+  h2 { font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: #4CC9F0; margin: 20px 0 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="titulo">Voces del elenco</h1>
+  <p>Todas dicen la misma frase. «Usar» le pone esa voz al personaje que está al aire (se guarda en su personaje.json),
+    con la velocidad y el tono que ya tiene; esos se cambian en el panel.</p>
+  <h2>Mujeres</h2>
+  <ul id="lista"></ul>
+  <h2>Hombres</h2>
+  <ul id="listaM"></ul>
+</main>
+<audio id="audio"></audio>
+<script>
+const $ = s => document.querySelector(s);
+const PAISES = { AR: 'Argentina', BO: 'Bolivia', CL: 'Chile', CO: 'Colombia', CR: 'Costa Rica', CU: 'Cuba', DO: 'República Dominicana',
+  EC: 'Ecuador', ES: 'España', GQ: 'Guinea Ecuatorial', GT: 'Guatemala', HN: 'Honduras', MX: 'México', NI: 'Nicaragua', PA: 'Panamá',
+  PE: 'Perú', PR: 'Puerto Rico', PY: 'Paraguay', SV: 'El Salvador', US: 'Estados Unidos', UY: 'Uruguay', VE: 'Venezuela' };
+let ws, d = null, actual = '';
+
+(function conectar() {
+  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onmessage = m => {
+    const e = JSON.parse(m.data);
+    if (e.tipo !== 'estado') return;
+    d = e;
+    actual = d.elenco.find(p => p.id === d.personaje)?.voz || '';
+    $('#titulo').textContent = `Voces · al aire: ${d.nombre}`;
+    $('#lista').innerHTML = pintar(d.voces);
+    $('#listaM').innerHTML = pintar(d.voces_m);
+  };
+  ws.onclose = () => setTimeout(conectar, 2000);
+})();
+
+const pintar = voces => voces.map(v => {
+  const [, pais, resto] = v.split('-');
+  const nombre = resto.replace('MultilingualNeural', '').replace('Neural', '');
+  const multi = v.includes('Multilingual');
+  const usan = d.elenco.filter(p => p.voz === v).map(p => p.nombre).join(', ');
+  return `<li class="${v === actual ? 'actual' : ''}">
+    <button data-oir="${d.muestras[v] || ''}" ${d.muestras[v] ? '' : 'disabled title="Sin muestra"'}>▶ Oír</button>
+    <div class="pais"><b>${nombre}</b><small>${multi ? 'Multilingüe (más expresiva), con algo de acento' : PAISES[pais] || pais}${usan ? ' · la usa ' + usan : ''}</small></div>
+    <button class="usar" data-usar="${v}">${v === actual ? '✓ La que usa' : 'Usar'}</button></li>`;
+}).join('');
+
+document.addEventListener('click', e => {
+  const oir = e.target.dataset.oir, usar = e.target.dataset.usar;
+  if (oir) { $('#audio').src = oir; $('#audio').play(); }
+  if (usar && usar !== actual) ws.send(JSON.stringify({ tipo: 'admin', accion: 'voz_personaje', voz: usar }));
+});
+</script>
+</body>
+</html>

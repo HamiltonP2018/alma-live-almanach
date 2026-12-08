@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel del live</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px system-ui, sans-serif; background: #0a0d2e; color: #eef; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; }
+  section { border: 1px solid #2f3a8f; border-radius: 12px; padding: 14px; min-width: 0; }
+  section.ancha { grid-column: 1 / -1; }
+  h2 { font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: #4CC9F0; margin: 0 0 10px; }
+  input, select, textarea { padding: 9px 11px; border-radius: 9px; border: 1px solid #2f3a8f; background: #141a52; color: #fff; font: inherit; }
+  textarea { width: 100%; min-height: 220px; resize: vertical; line-height: 1.45; }
+  button { padding: 9px 14px; border-radius: 9px; border: 0; background: #262f8a; color: #fff; font: inherit; cursor: pointer; }
+  button:hover { background: #4CC9F0; color: #0a0d2e; }
+  button.fuerte { background: #FFD60A; color: #0a0d2e; font-weight: 700; }
+  button.peligro { background: #b8325a; }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .fila > input[type=text] { flex: 1; min-width: 160px; }
+  #datos { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; opacity: .85; }
+  #datos b { color: #4CC9F0; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow: auto; }
+  li { padding: 7px 10px; border-radius: 9px; background: #141a52; display: flex; gap: 8px; align-items: center; word-break: break-word; }
+  li .x { margin-left: auto; padding: 3px 9px; font-size: 13px; flex: none; }
+  li small { opacity: .6; flex: none; }
+  .p0 { border-left: 4px solid #FFD60A; } .p1 { border-left: 4px solid #4CC9F0; } .p2 { border-left: 4px solid #9D6BFF; }
+  #ahora { padding: 10px; border-radius: 9px; background: linear-gradient(90deg, rgba(76,201,240,.15), rgba(157,107,255,.15)); min-height: 42px; }
+  label { display: flex; gap: 8px; align-items: center; }
+  #elenco { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .personaje { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; background: #141a52; border: 2px solid transparent; }
+  .personaje.al-aire { border-color: #FFD60A; }
+  .personaje img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: none; }
+  .personaje div { min-width: 0; font-size: 13px; line-height: 1.4; }
+  .personaje b { font-size: 16px; display: block; }
+  .personaje small { opacity: .65; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .personaje button { margin-top: 4px; padding: 5px 10px; font-size: 13px; }
+  .personaje.al-aire button { background: transparent; color: #FFD60A; cursor: default; }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Panel del live</h1>
+    <div class="fila" style="margin:0">
+      <label title="Entre una respuesta y otra: se despide el que está y entra el otro con su personalidad">🎭 <select id="personaje"></select></label>
+      <label title="Cambia cómo habla desde su próxima respuesta">🗣 <select id="modo"></select></label>
+      <label title="El público pone al aire a otro personaje escribiendo !nombre en el chat"><input type="checkbox" id="elegir_por_chat"> 🗳 El chat elige</label>
+      <label title="Tapa las groserías con un pitido en la voz y con asteriscos en pantalla, desde su próxima respuesta"><input type="checkbox" id="pitar_groserias"> 🔇 Pitar groserías</label>
+      <button id="pausa" class="fuerte">⏸ Pausar</button>
+      <button id="callar" class="peligro">✋ Callar lo que dice</button>
+      <button id="despedida" title="Se despide en voz alta, se deshace en partículas y queda en pausa">👋 Despedirse</button>
+    </div>
+  </header>
+  <div id="datos" style="grid-column:1/-1"></div>
+
+  <section class="ancha">
+    <h2>Elenco</h2>
+    <div id="elenco"></div>
+    <h2 style="margin-top:14px" id="tituloVoz">Voz</h2>
+    <div class="fila"><label>Voz <select id="vozP"></select></label>
+      <label>Velocidad <select id="velocidadP"><option>-20%</option><option>-15%</option><option>-12%</option><option>-8%</option><option>-5%</option><option>+0%</option><option>+5%</option><option>+10%</option><option>+15%</option></select></label>
+      <label title="Más grave con menos Hz">Tono <select id="tonoP"><option>-25Hz</option><option>-20Hz</option><option>-15Hz</option><option>-10Hz</option><option>-8Hz</option><option>-5Hz</option><option>+0Hz</option><option>+5Hz</option><option>+10Hz</option></select></label></div>
+    <div class="fila"><input type="text" id="frasePrueba" placeholder="Frase de prueba (si la dejas vacía, se presenta)">
+      <button id="probarVoz" title="Suena solo aquí en el panel, no en el live">▶ Probar</button>
+      <button id="guardarVoz" class="fuerte">Guardar voz</button>
+      <span style="font-size:13px;opacity:.7">Se guarda en su personaje.json. Muestras de todas las voces en <a href="/voces" target="_blank" style="color:#4CC9F0">/voces</a>.</span></div>
+  </section>
+
+  <section>
+    <h2>Ahora</h2>
+    <div id="ahora">—</div>
+    <h2 style="margin-top:14px">Cola de turnos</h2>
+    <ul id="cola"></ul>
+    <div class="fila"><button id="vaciar">Vaciar la cola</button></div>
+  </section>
+
+  <section>
+    <h2>Hablar por el personaje</h2>
+    <p style="margin:0 0 6px;opacity:.7;font-size:13px">Lo dice con su voz, antes que cualquier otro turno.</p>
+    <div class="fila">
+      <input type="text" id="dictar" placeholder="Ej: ¡Gracias a todos por venir hoy!">
+      <select id="emocion">
+        <option>neutral</option><option>feliz</option><option>agradecida</option><option>sorprendida</option><option>pensando</option><option>triste</option><option>burlona</option><option>carcajada</option>
+      </select>
+      <button id="decir" class="fuerte">Decir</button>
+    </div>
+    <h2 style="margin-top:16px">Moderación</h2>
+    <div class="fila">
+      <input type="text" id="persona" placeholder="@usuario">
+      <button id="silenciar">Silenciar / quitar silencio</button>
+      <button id="olvidar" class="peligro">Borrar su memoria</button>
+    </div>
+    <div class="fila" id="silenciados" style="font-size:13px;opacity:.75"></div>
+  </section>
+
+  <section>
+    <h2>Ajustes</h2>
+    <div class="fila"><label>El chat puede cambiar de personaje cada <input type="number" id="cambio_chat_cada" min="0" style="width:70px"> s</label></div>
+    <div class="fila"><label>Saca tema tras <input type="number" id="iniciativa_cada" min="0" style="width:70px"> s de silencio (0: nunca)</label></div>
+    <div class="fila"><label>Descarta mensajes de más de <input type="number" id="caducidad" min="10" style="width:70px"> s</label></div>
+    <div class="fila"><label>Regalo grande desde <input type="number" id="regalo_grande" min="1" style="width:80px"> monedas</label></div>
+    <div class="fila"><label>Meta de likes <input type="number" id="meta_likes" min="10" style="width:90px"></label></div>
+    <div class="fila"><label><input type="checkbox" id="saludar_regresos"> Saludar a quien vuelve de otro live</label></div>
+    <div class="fila"><button id="guardar" class="fuerte">Guardar ajustes</button><button id="reiniciarTop">Reiniciar muro de la fama</button></div>
+  </section>
+
+  <section>
+    <h2>Actividad</h2>
+    <ul id="actividad"></ul>
+  </section>
+
+  <section class="ancha">
+    <h2>Personalidades (personalidades/*.md)</h2>
+    <div class="fila" style="margin:0 0 8px">
+      <label>Editar <select id="editando"></select></label>
+      <input type="text" id="nuevoNombre" placeholder="Nombre de una personalidad nueva, ej: Romántica" style="flex:1;min-width:200px">
+      <button id="nuevo">＋ Crear</button>
+    </div>
+    <textarea id="personalidad" spellcheck="false"></textarea>
+    <div class="fila"><button id="guardarPersonaje" class="fuerte">Guardar</button>
+      <button id="usarEditando">🎭 Que hable así ahora</button>
+      <label title="Sin normas de TikTok ni filtro de groserías; contesta primero con modelos_parche"><input type="checkbox" id="sinFiltro"> 🔞 Sin filtro</label>
+      <span style="font-size:13px;opacity:.7">La primera línea «# Nombre» es el nombre y {nombre} se cambia por el del personaje al aire.
+        Una nueva parte de la base de Alma, con sus normas de TikTok. Las reglas fijas (formato, no inventar) van aparte, en el código.</span></div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const TIPOS = { comentario: '💬', regalo: '🎁', visita: '👋', seguir: '💖', likes: '❤️', iniciativa: '✨', dictado: '🛠', vetado: '🙊' };
+let ws, ultimo = null, ajustesCargados = false, versionVista = 0, editando = '';
+
+function pintarPersonalidades() {
+  if (!ultimo) return;
+  const opciones = sel => ultimo.personalidades.map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${esc(p.nombre)}${p.sin_filtro ? ' 🔞 sin filtro' : ''}</option>`).join('');
+  $('#modo').innerHTML = opciones(ultimo.personalidad);
+  $('#editando').innerHTML = opciones(editando);
+  $('#usarEditando').disabled = editando === ultimo.personalidad;
+  $('#usarEditando').textContent = editando === ultimo.personalidad ? '✓ Así habla ahora' : '🎭 Que hable así ahora';
+  $('#sinFiltro').checked = !!ultimo.personalidades.find(p => p.id === editando)?.sin_filtro;
+}
+
+// elenco: tarjetas para poner al aire y la voz del que está al aire (se recarga solo al cambiar de personaje)
+let vozDe = '';
+function pintarElenco(d) {
+  const nombrePers = id => d.personalidades.find(p => p.id === id)?.nombre || id;
+  $('#personaje').innerHTML = d.elenco.map(p => `<option value="${p.id}" ${p.id === d.personaje ? 'selected' : ''}>${esc(p.nombre)}</option>`).join('');
+  $('#elenco').innerHTML = d.elenco.map(p => `<div class="personaje ${p.id === d.personaje ? 'al-aire' : ''}">
+    <img src="${esc(p.mini)}" alt=""><div><b>${esc(p.nombre)}</b><small>!${esc(p.comando)} · ${esc(nombrePers(p.personalidad))}</small>
+    <small>${esc(p.voz.replace('Neural', ''))} ${esc(p.velocidad)} ${esc(p.tono)} · ${p.clips} clips</small>
+    <button data-poner="${p.id}" ${p.id === d.personaje ? 'disabled' : ''}>${p.id === d.personaje ? '✓ Al aire' : '🎭 Poner al aire'}</button></div></div>`).join('');
+  const yo = d.elenco.find(p => p.id === d.personaje);
+  $('#tituloVoz').textContent = `Voz de ${d.nombre}`;
+  if (yo && vozDe !== yo.id + yo.voz + yo.velocidad + yo.tono) {
+    vozDe = yo.id + yo.voz + yo.velocidad + yo.tono;
+    const grupo = (titulo, voces) => `<optgroup label="${titulo}">${voces.map(v => `<option value="${v}">${v.replace('MultilingualNeural', ' (multilingüe)').replace('Neural', '')}</option>`).join('')}</optgroup>`;
+    $('#vozP').innerHTML = grupo('Mujeres', d.voces) + grupo('Hombres', d.voces_m);
+    $('#vozP').value = yo.voz; $('#velocidadP').value = yo.velocidad; $('#tonoP').value = yo.tono;
+  }
+}
+
+(function conectar() {
+  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen = () => orden('ver_personalidad');
+  ws.onmessage = m => {
+    const d = JSON.parse(m.data);
+    if (d.tipo === 'estado') pintar(d);
+    if (d.tipo === 'personalidad') { editando = d.id; $('#personalidad').value = d.texto; pintarPersonalidades(); }
+    if (d.tipo === 'prueba_voz') { $('#probarVoz').disabled = false; if (d.audio) new Audio(d.audio).play(); else alert('No se pudo generar la voz'); }
+    if (d.tipo === 'decir') $('#ahora').innerHTML = `🗣 <b>[${esc(d.emocion)}]</b> ${esc(d.texto)} <small style="opacity:.6">${d.demora} s</small>`;
+  };
+  ws.onclose = () => setTimeout(conectar, 2000);
+})();
+
+const orden = (accion, extra = {}) => ws.readyState === 1 && ws.send(JSON.stringify({ tipo: 'admin', accion, ...extra }));
+
+function pintar(d) {
+  if (versionVista && d.version && d.version !== versionVista) return location.reload();
+  versionVista = d.version;
+  ultimo = d;
+  pintarPersonalidades();
+  pintarElenco(d);
+  $('#pitar_groserias').checked = !!d.ajustes.pitar_groserias;
+  $('#elegir_por_chat').checked = d.ajustes.elegir_por_chat !== false;
+  $('#pausa').textContent = d.pausada ? `▶ Reanudar a ${d.nombre}` : `⏸ Pausar a ${d.nombre}`;
+  $('#datos').innerHTML = `<span>Conexión: <b>${esc(d.conexion)}</b></span>
+    <span>Cerebro: <b>${esc(d.proveedor || '—')}</b></span>
+    <span>Respuestas: <b>${d.respuestas}</b>${d.latencia ? ` · <b>${d.latencia} s</b> promedio` : ''}</span>
+    <span>Likes: <b>${d.likes}/${d.meta_likes}</b></span>
+    <span>Clips: <b>${d.clips.length}</b></span>`;
+  if (!d.actual && !$('#ahora').textContent.startsWith('🗣')) $('#ahora').textContent = '—';
+  $('#cola').innerHTML = d.cola.map(t => `<li class="p${t.prioridad}">${TIPOS[t.tipo] || ''} <span><b>${esc(t.quien)}</b> ${esc(t.texto)}</span>
+    <small>${t.edad} s</small><button class="x" data-quitar="${t.id}">✕</button></li>`).join('') || '<li>Vacía</li>';
+  $('#actividad').innerHTML = d.actividad.map(a => `<li><small>${a.hora}</small> ${esc(a.texto)}</li>`).join('');
+  $('#silenciados').textContent = d.silenciados.length ? 'Silenciados: ' + d.silenciados.map(s => '@' + s).join(', ') : '';
+  if (!ajustesCargados) {
+    ajustesCargados = true;
+    for (const [k, v] of Object.entries(d.ajustes)) {
+      const el = $('#' + k);
+      if (!el) continue;
+      if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+    }
+  }
+}
+
+$('#cola').onclick = e => { const id = e.target.dataset.quitar; if (id) orden('quitar', { id: +id }); };
+$('#pausa').onclick = () => orden('pausa', { valor: !ultimo?.pausada });
+$('#callar').onclick = () => orden('callar');
+$('#despedida').onclick = () => confirm(`¿${ultimo?.nombre || 'El personaje'} se despide y queda en pausa?`) && orden('despedida');
+$('#vaciar').onclick = () => orden('vaciar');
+$('#decir').onclick = () => { if ($('#dictar').value.trim()) { orden('decir', { texto: $('#dictar').value, emocion: $('#emocion').value }); $('#dictar').value = ''; } };
+$('#dictar').onkeydown = e => { if (e.key === 'Enter') $('#decir').onclick(); };
+$('#silenciar').onclick = () => $('#persona').value.trim() && orden('silenciar', { nombre: $('#persona').value });
+$('#olvidar').onclick = () => $('#persona').value.trim() && confirm(`¿Borrar todo lo que recuerda de ${$('#persona').value}?`) && orden('olvidar', { nombre: $('#persona').value });
+$('#guardar').onclick = () => orden('ajustes', { valores: {
+  iniciativa_cada: +$('#iniciativa_cada').value, caducidad: +$('#caducidad').value, cambio_chat_cada: +$('#cambio_chat_cada').value,
+  regalo_grande: +$('#regalo_grande').value, meta_likes: +$('#meta_likes').value, saludar_regresos: $('#saludar_regresos').checked } });
+$('#pitar_groserias').onchange = e => orden('ajustes', { valores: { pitar_groserias: e.target.checked } });
+$('#elegir_por_chat').onchange = e => orden('ajustes', { valores: { elegir_por_chat: e.target.checked } });
+$('#reiniciarTop').onclick = () => orden('reiniciar_top');
+$('#personaje').onchange = () => orden('usar_personaje', { id: $('#personaje').value });
+$('#elenco').onclick = e => { const id = e.target.dataset.poner; if (id) orden('usar_personaje', { id }); };
+const vozElegida = () => ({ voz: $('#vozP').value, velocidad: $('#velocidadP').value, tono: $('#tonoP').value });
+$('#probarVoz').onclick = () => { $('#probarVoz').disabled = true; orden('probar_voz', { ...vozElegida(), texto: $('#frasePrueba').value.trim() }); setTimeout(() => $('#probarVoz').disabled = false, 10000); };
+$('#guardarVoz').onclick = () => orden('voz_personaje', vozElegida());
+$('#guardarPersonaje').onclick = () => orden('personalidad', { id: editando, texto: $('#personalidad').value });
+$('#modo').onchange = () => orden('usar_personalidad', { id: $('#modo').value });
+$('#editando').onchange = () => orden('ver_personalidad', { id: $('#editando').value });
+$('#usarEditando').onclick = () => orden('usar_personalidad', { id: editando });
+$('#sinFiltro').onchange = e => orden('sin_filtro', { id: editando, valor: e.target.checked });
+$('#nuevo').onclick = () => { if ($('#nuevoNombre').value.trim()) { orden('nueva_personalidad', { nombre: $('#nuevoNombre').value }); $('#nuevoNombre').value = ''; } };
+</script>
+</body>
+</html>

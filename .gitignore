@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+audio/
+# memoria del público (nombres de usuarios del chat): no se sube
+estado.db
+*.db-journal
+*.log
+# salidas crudas de Veo; los clips que se usan están en elenco/<id>/clips/
+avatar/dic */

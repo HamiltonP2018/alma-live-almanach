@@ -1,0 +1,40 @@
+{
+  "usuario": "",
+  "puerto": 8766,
+  "voz": "es-PE-CamilaNeural",
+  "velocidad": "+5%",
+  "modelos": [
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b"
+  ],
+  "gemini_modelo": "gemini-2.5-flash",
+  "espera_llm": 6,
+  "iniciativa_cada": 25,
+  "caducidad": 45,
+  "max_cola": 12,
+  "meta_likes": 300,
+  "regalo_grande": 99,
+  "saludar_regresos": true,
+  "bloqueadas": [],
+  "personaje": "celeste",
+  "personalidad": "coqueta",
+  "personalidades_sin_filtro": [
+    "parche",
+    "cascarrabias"
+  ],
+  "modelos_parche": [
+    "openrouter/cognitivecomputations/dolphin-mistral-24b-venice-edition",
+    "qwen/qwen3.8-27b"
+  ],
+  "espera_ollama": 90,
+  "temperatura_parche": 0.7,
+  "max_caracteres_parche": 200,
+  "modelos_respaldo": [
+    "openrouter/nvidia/nemotron-3.5-lightning:free",
+    "openrouter/baidu/ernie-5.5-flash-preview:free",
+    "openrouter/google/gemma-4-31b-it:free"
+  ],
+  "pitar_groserias": true,
+  "elegir_por_chat": true,
+  "cambio_chat_cada": 60
+}

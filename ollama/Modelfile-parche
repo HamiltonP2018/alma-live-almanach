@@ -1,0 +1,4 @@
+# Dolphin 3 8B con espacio para toda la personalidad: por defecto Ollama lee solo 4.096 tokens y parche.md ya gasta ~4.000.
+# ollama create dolphin3-parche -f ollama/Modelfile-parche
+FROM dolphin3:8b
+PARAMETER num_ctx 8192

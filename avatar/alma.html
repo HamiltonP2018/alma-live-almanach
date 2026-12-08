@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alma — avatar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ind:#1B1F5E;--sky:#4CC9F0;--sun:#FFD60A;--org:#FF8C42;--pur:#7B2CBF;--mid:#2C3290;--page:#0B0E36;--ui:#C9CDF5;--no:#FF5A5A;--ok:#3DDC84;color-scheme:dark}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--page:#0B0E36;--ui:#C9CDF5}}
+:root[data-theme="dark"]{--page:#0B0E36;--ui:#C9CDF5}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--page);color:#fff;font-family:Nunito,sans-serif}
+main{display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:24px 16px;flex-wrap:wrap}
+.f{font-family:Fredoka,sans-serif;font-weight:700}
+
+/* el live, en 9:16 */
+#tel{position:relative;width:min(430px,100%);aspect-ratio:9/16;border-radius:28px;overflow:hidden;container-type:inline-size;
+  background:radial-gradient(circle at 50% 62%,#3A42B8 0,#2C3290 38%,var(--ind) 78%);border:4px solid var(--ui);flex:none}
+#tel .punto{position:absolute;border-radius:50%;background:#fff;opacity:.5}
+#avatar{position:absolute;left:0;bottom:0;width:100%;height:auto;display:block}
+.pill{position:absolute;left:0;right:0;margin:auto;width:fit-content;border-radius:999px;white-space:nowrap;font-family:Fredoka,sans-serif;font-weight:700}
+#tag{top:3.2cqw;font-size:3.6cqw;background:var(--pur);padding:1cqw 3.6cqw}
+#nombre{top:10.4cqw;font-size:5.4cqw;background:var(--sun);color:var(--ind);padding:.6cqw 4.4cqw;border:.9cqw solid var(--ind)}
+#burbuja{position:absolute;left:5cqw;right:5cqw;top:21cqw;background:#fff;color:var(--ind);border:.9cqw solid var(--ind);box-shadow:1.2cqw 1.2cqw 0 var(--sky);
+  border-radius:3.6cqw;padding:2cqw 3cqw;font-size:4cqw;line-height:1.25;opacity:0;transform:translateY(-2cqw);transition:.25s}
+#burbuja.ver{opacity:1;transform:none}
+#burbuja b{font-family:Fredoka,sans-serif;color:var(--pur)}
+#regalo{top:21cqw;font-size:4.4cqw;background:var(--org);color:var(--ind);padding:1.4cqw 4cqw;border:.9cqw solid var(--ind);opacity:0;transition:.25s}
+#regalo.ver{opacity:1}
+#subt{position:absolute;left:6cqw;right:6cqw;top:40cqw;text-align:center;font-family:Fredoka,sans-serif;font-weight:700;font-size:5.6cqw;line-height:1.2;
+  text-shadow:0 .5cqw 0 var(--ind),.5cqw 0 0 var(--ind),-.5cqw 0 0 var(--ind),0 -.5cqw 0 var(--ind)}
+#subt .w{opacity:0;transition:opacity .12s}
+#subt .w.on{opacity:1}
+
+/* panel */
+#panel{width:min(430px,100%);display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:28px}
+h1 small{display:block;font-family:Nunito,sans-serif;font-weight:600;font-size:14px;color:var(--ui);margin-top:4px}
+.card{background:rgba(44,50,144,.55);border:2px solid rgba(201,205,245,.35);border-radius:18px;padding:14px}
+.card h2{margin:0 0 10px;font-size:16px;color:var(--sun)}
+.fila{display:flex;flex-wrap:wrap;gap:8px}
+button,.archivo{font-family:Nunito,sans-serif;font-weight:800;font-size:14px;min-height:40px;padding:8px 14px;border-radius:999px;cursor:pointer;
+  border:2px solid var(--ui);background:transparent;color:#fff}
+button:hover,.archivo:hover{background:rgba(201,205,245,.15)}
+button.on{background:var(--sky);color:var(--ind);border-color:var(--sky)}
+button.prim{background:var(--sun);color:var(--ind);border-color:var(--sun)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.archivo{display:inline-flex;align-items:center}
+.archivo input{display:none}
+#texto{flex:1;min-width:0;font:inherit;font-size:15px;padding:9px 14px;border-radius:999px;border:2px solid var(--ui);background:var(--page);color:#fff}
+label.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ui);margin-top:10px}
+.nota{font-size:13px;color:var(--ui);margin:8px 0 0;line-height:1.4}
+
+/* efectos que flotan */
+@keyframes sube{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-60px);opacity:0}}
+.fx [data-flota]{animation:sube 2.2s ease-out infinite;transform-box:fill-box}
+.fx [data-flota="1"]{animation-delay:.7s}.fx [data-flota="2"]{animation-delay:1.4s}
+@keyframes brilla{0%,100%{transform:scale(.4);opacity:.2}50%{transform:scale(1);opacity:1}}
+.fx [data-brilla]{animation:brilla 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.fx [data-brilla="1"]{animation-delay:.45s}.fx [data-brilla="2"]{animation-delay:.9s}
+@media (prefers-reduced-motion: reduce){.fx *{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div id="tel" aria-label="Vista del live en formato vertical">
+    <div class="pill" id="tag">✦ Personaje IA</div>
+    <div class="pill" id="nombre">Alma</div>
+    <div id="burbuja"></div>
+    <div class="pill" id="regalo"></div>
+    <div id="subt" aria-live="polite"></div>
+
+<svg id="avatar" viewBox="0 0 600 760" role="img" aria-label="Alma, una chica animada con audífonos y buzo azul">
+  <defs>
+    <path id="estrella" d="M0-16L4.1-5.7L15.2-4.9L6.7 2.2L9.4 12.9L0 7L-9.4 12.9L-6.7 2.2L-15.2-4.9L-4.1-5.7Z"/>
+    <path id="corazon" d="M0 14C-30-6-24-30-6-26C-2-25 0-22 0-19C0-22 2-25 6-26C24-30 30-6 0 14Z"/>
+    <path id="chispa" d="M0-14Q2-2 14 0Q2 2 0 14Q-2 2-14 0Q-2-2 0-14Z"/>
+    <clipPath id="clip-oi"><ellipse cx="252" cy="312" rx="24" ry="29"/></clipPath>
+    <clipPath id="clip-od"><ellipse cx="348" cy="312" rx="24" ry="29"/></clipPath>
+  </defs>
+
+  <g fill="none" stroke="#1B1F5E" stroke-linecap="round" stroke-linejoin="round">
+
+  <!-- pelo de atrás: se mueve con la cabeza pero queda detrás del cuerpo -->
+  <g id="cab-atras">
+    <path d="M176 300C168 170 236 128 300 128C364 128 432 170 424 300L440 470C446 520 420 548 392 540L208 540C180 548 154 520 160 470Z" fill="#3B2014" stroke-width="5"/>
+  </g>
+
+  <!-- cuerpo -->
+  <g id="cuerpo">
+    <path d="M272 396L272 486Q300 500 328 486L328 396Z" fill="#F1C9A5" stroke-width="4"/>
+    <path d="M272 414Q300 446 328 414L328 404L272 404Z" fill="#D9A985" stroke="none"/>
+    <path d="M118 770L130 590C136 520 190 488 246 480L354 480C410 488 464 520 470 590L482 770Z" fill="#4CC9F0" stroke-width="5"/>
+    <path d="M222 484C250 540 350 540 378 484C360 476 344 478 336 482C320 502 280 502 264 482C256 478 240 476 222 484Z" fill="#2FA6CF" stroke-width="4"/>
+    <path d="M283 512L279 590M317 512L321 590" stroke-width="4"/>
+    <circle cx="279" cy="597" r="6" fill="#FFD60A" stroke-width="3"/>
+    <circle cx="321" cy="597" r="6" fill="#FFD60A" stroke-width="3"/>
+    <use href="#estrella" transform="translate(392 650) scale(1.3)" fill="#FFD60A" stroke-width="2.5"/>
+    <path d="M182 620Q190 680 186 760M418 620Q410 680 414 760" stroke="#2FA6CF" stroke-width="4"/>
+  </g>
+
+  <!-- cabeza -->
+  <g id="cabeza">
+    <!-- mechones que caen sobre los hombros -->
+    <path d="M190 280C176 360 170 440 186 520C192 560 172 590 150 600C190 606 214 580 216 540C224 470 220 380 226 300Z" fill="#3B2014" stroke-width="5"/>
+    <path d="M410 280C424 360 430 440 414 520C408 560 428 590 450 600C410 606 386 580 384 540C376 470 380 380 374 300Z" fill="#3B2014" stroke-width="5"/>
+
+    <path d="M190 300C190 206 240 172 300 172C360 172 410 206 410 300C410 376 362 428 300 430C238 428 190 376 190 300Z" fill="#F1C9A5" stroke-width="5"/>
+    <g id="rubor" fill="#FF8C8C" stroke="none" opacity=".5">
+      <ellipse cx="230" cy="362" rx="20" ry="11"/><ellipse cx="370" cy="362" rx="20" ry="11"/>
+    </g>
+    <path d="M300 338Q295 350 303 352" stroke-width="3.5"/>
+
+    <!-- ojos -->
+    <g id="ojos-abiertos">
+      <ellipse cx="252" cy="312" rx="24" ry="29" fill="#fff" stroke-width="4"/>
+      <g clip-path="url(#clip-oi)"><g class="pupila" data-cx="252" data-cy="316" stroke="none">
+        <ellipse cx="252" cy="316" rx="17" ry="21" fill="#5B2A9E"/>
+        <ellipse cx="252" cy="318" rx="9" ry="11" fill="#1B1F5E"/>
+        <circle cx="258" cy="306" r="5.5" fill="#fff"/><circle cx="246" cy="326" r="2.5" fill="#fff"/>
+      </g></g>
+      <ellipse cx="348" cy="312" rx="24" ry="29" fill="#fff" stroke-width="4"/>
+      <g clip-path="url(#clip-od)"><g class="pupila" data-cx="348" data-cy="316" stroke="none">
+        <ellipse cx="348" cy="316" rx="17" ry="21" fill="#5B2A9E"/>
+        <ellipse cx="348" cy="318" rx="9" ry="11" fill="#1B1F5E"/>
+        <circle cx="354" cy="306" r="5.5" fill="#fff"/><circle cx="342" cy="326" r="2.5" fill="#fff"/>
+      </g></g>
+      <path d="M224 304Q252 274 280 304M320 304Q348 274 376 304" stroke-width="7"/>
+      <path d="M225 305L213 295M375 305L387 295" stroke-width="5"/>
+    </g>
+    <g id="ojos-cerrados" style="display:none">
+      <path d="M226 314Q252 330 278 314M322 314Q348 330 374 314" stroke-width="6"/>
+      <path d="M227 315L215 307M373 315L385 307" stroke-width="5"/>
+    </g>
+    <g id="ojos-felices" style="display:none">
+      <path d="M226 322Q252 292 278 322M322 322Q348 292 374 322" stroke-width="6.5"/>
+    </g>
+
+    <!-- bocas: se muestra una a la vez -->
+    <g id="bocas">
+      <g data-boca="sonrisa"><path d="M280 388Q300 404 320 388" stroke-width="4.5"/></g>
+      <g data-boca="e" style="display:none">
+        <path d="M274 386Q300 392 326 386Q320 407 300 408Q280 407 274 386Z" fill="#7A1F3D" stroke-width="4"/>
+        <path d="M281 389Q300 393 319 389L317 394Q300 397 283 394Z" fill="#fff" stroke="none"/>
+      </g>
+      <g data-boca="a" style="display:none">
+        <path d="M276 384Q300 381 324 384Q323 420 300 423Q277 420 276 384Z" fill="#7A1F3D" stroke-width="4"/>
+        <ellipse cx="300" cy="413" rx="13" ry="6" fill="#FF7A8A" stroke="none"/>
+        <path d="M281 387Q300 385 319 387L317 393Q300 395 283 393Z" fill="#fff" stroke="none"/>
+      </g>
+      <g data-boca="o" style="display:none">
+        <ellipse cx="300" cy="396" rx="12" ry="15" fill="#7A1F3D" stroke-width="4"/>
+        <ellipse cx="300" cy="405" rx="7" ry="4" fill="#FF7A8A" stroke="none"/>
+      </g>
+      <g data-boca="feliz" style="display:none">
+        <path d="M270 382L330 382Q326 418 300 420Q274 418 270 382Z" fill="#7A1F3D" stroke-width="4.5"/>
+        <path d="M275 385L325 385L322 393L278 393Z" fill="#fff" stroke="none"/>
+        <ellipse cx="300" cy="411" rx="14" ry="6" fill="#FF7A8A" stroke="none"/>
+      </g>
+      <g data-boca="pensando" style="display:none"><path d="M288 396Q300 390 314 394" stroke-width="4.5"/></g>
+      <g data-boca="triste" style="display:none"><path d="M282 400Q300 388 318 400" stroke-width="4.5"/></g>
+    </g>
+
+    <!-- flequillo, mechón lila y gancho de estrella -->
+    <path d="M184 300C176 196 232 150 300 150C368 150 424 196 416 300C408 268 398 250 386 238C380 250 370 256 358 252C350 240 344 232 336 224C322 244 300 252 278 246C270 238 266 230 262 222C248 240 232 248 214 244C204 256 192 276 184 300Z" fill="#3B2014" stroke-width="5"/>
+    <path d="M318 154C340 180 344 208 336 224C326 202 312 180 292 160C300 156 310 154 318 154Z" fill="#C77DFF" stroke-width="4"/>
+    <path d="M246 204Q272 192 296 190M332 194Q350 198 362 206" stroke="#6B4532" stroke-width="7" opacity=".85"/>
+    <use href="#estrella" transform="translate(234 216) rotate(-14)" fill="#FFD60A" stroke-width="3"/>
+
+    <!-- cejas -->
+    <path id="ceja-i" d="M226 264Q248 250 276 254" stroke="#2A160E" stroke-width="7"/>
+    <path id="ceja-d" d="M324 254Q352 250 374 264" stroke="#2A160E" stroke-width="7"/>
+
+    <!-- audífonos con micrófono -->
+    <path d="M182 292C172 140 428 140 418 292" stroke-width="20"/>
+    <path d="M182 292C172 140 428 140 418 292" stroke="#2C3290" stroke-width="12"/>
+    <rect x="160" y="268" width="40" height="74" rx="18" fill="#2C3290" stroke-width="4.5"/>
+    <rect x="168" y="282" width="10" height="46" rx="5" fill="#FFD60A" stroke="none"/>
+    <rect x="400" y="268" width="40" height="74" rx="18" fill="#2C3290" stroke-width="4.5"/>
+    <rect x="422" y="282" width="10" height="46" rx="5" fill="#FFD60A" stroke="none"/>
+    <path d="M184 338Q192 398 244 404" stroke-width="10"/>
+    <path d="M184 338Q192 398 244 404" stroke="#2C3290" stroke-width="5"/>
+    <rect x="238" y="395" width="22" height="16" rx="8" fill="#1B1F5E" stroke="none"/>
+
+    <!-- accesorios (los activan los regalos) -->
+    <g id="acc-gafas" style="display:none">
+      <use href="#corazon" transform="translate(252 322) scale(1.15)" fill="#FF5A5A" fill-opacity=".88" stroke-width="4.3"/>
+      <use href="#corazon" transform="translate(348 322) scale(1.15)" fill="#FF5A5A" fill-opacity=".88" stroke-width="4.3"/>
+      <path d="M284 302Q300 292 316 302M220 300L196 294M380 300L404 294" stroke-width="5"/>
+      <path d="M236 298L246 290M332 298L342 290" stroke="#fff" stroke-width="4" opacity=".8"/>
+    </g>
+    <g id="acc-corona" style="display:none" transform="rotate(-8 300 150) translate(14 16)">
+      <path d="M236 152L226 92L262 122L300 80L338 122L374 92L364 152Z" fill="#FFD60A" stroke-width="5"/>
+      <circle cx="226" cy="92" r="7" fill="#FFD60A" stroke-width="3"/><circle cx="300" cy="80" r="7" fill="#FFD60A" stroke-width="3"/><circle cx="374" cy="92" r="7" fill="#FFD60A" stroke-width="3"/>
+      <circle cx="300" cy="132" r="9" fill="#FF5A5A" stroke-width="3"/><circle cx="262" cy="138" r="6" fill="#4CC9F0" stroke-width="3"/><circle cx="338" cy="138" r="6" fill="#3DDC84" stroke-width="3"/>
+    </g>
+    <g id="acc-vueltiao" style="display:none">
+      <ellipse cx="300" cy="180" rx="204" ry="38" fill="#F4E8C8" stroke-width="5"/>
+      <ellipse cx="300" cy="180" rx="174" ry="29" stroke="#1B1B1B" stroke-width="7"/>
+      <ellipse cx="300" cy="180" rx="146" ry="22" stroke="#1B1B1B" stroke-width="5" stroke-dasharray="10 8"/>
+      <path d="M222 180C226 122 236 84 300 80C364 84 374 122 378 180Z" fill="#F4E8C8" stroke-width="5"/>
+      <path d="M226 152C260 142 340 142 374 152" stroke="#1B1B1B" stroke-width="9"/>
+      <path d="M232 120C268 110 332 110 368 120" stroke="#1B1B1B" stroke-width="6" stroke-dasharray="10 8"/>
+    </g>
+
+    <!-- efectos de expresión -->
+    <g class="fx" id="fx-corazones" style="display:none" stroke-width="3">
+      <use href="#corazon" data-flota="0" transform="translate(452 250) scale(.7)" fill="#FF5A5A"/>
+      <use href="#corazon" data-flota="1" transform="translate(150 230) scale(.55)" fill="#FF8C8C"/>
+      <use href="#corazon" data-flota="2" transform="translate(470 180) scale(.5)" fill="#FF5A5A"/>
+    </g>
+    <g class="fx" id="fx-brillos" style="display:none" fill="#FFD60A" stroke-width="2.5">
+      <use href="#chispa" data-brilla="0" transform="translate(462 240)"/>
+      <use href="#chispa" data-brilla="1" transform="translate(140 214)"/>
+      <use href="#chispa" data-brilla="2" transform="translate(440 160) scale(.7)"/>
+    </g>
+    <g class="fx" id="fx-pregunta" style="display:none">
+      <text x="448" y="214" font-family="Fredoka,sans-serif" font-weight="700" font-size="64" fill="#FFD60A" stroke-width="4" paint-order="stroke" data-brilla="0">?</text>
+    </g>
+    <g class="fx" id="fx-lagrima" style="display:none">
+      <path d="M232 344Q224 360 232 366Q240 360 232 344Z" fill="#4CC9F0" stroke-width="3"/>
+    </g>
+  </g>
+  </g>
+</svg>
+  </div>
+
+  <div id="panel">
+    <h1 class="f">Alma <small>Avatar de la anfitriona IA · prueba de animación (sin voz real todavía)</small></h1>
+
+    <div class="card">
+      <h2 class="f">Así se vería en el live</h2>
+      <div class="fila">
+        <button class="prim" id="b-coment">Simular comentario</button>
+        <button class="prim" id="b-regalo">Simular regalo</button>
+        <button id="b-parar">Parar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="f">Expresiones</h2>
+      <div class="fila" id="expresiones"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="f">Accesorios (para regalos)</h2>
+      <div class="fila" id="accesorios"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="f">Hacerla hablar</h2>
+      <div class="fila">
+        <input id="texto" value="¡Hola, chat! Soy Alma. ¿Desde dónde me escriben hoy?" aria-label="Texto que dice Alma">
+        <button class="prim" id="b-decir">Decir</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="voz-nav"> Con la voz del navegador (si no, en silencio)</label>
+      <div class="fila" style="margin-top:10px">
+        <label class="archivo">Mover la boca con un audio<input type="file" id="audio" accept="audio/*"></label>
+      </div>
+      <p class="nota">La boca sigue el volumen del audio. En el live real la voz será Salomé (edge-tts) y el audio llegará del bot.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+// ---- estrellas del fondo ----
+for (let i = 0; i < 22; i++) {
+  const d = document.createElement('div');
+  d.className = 'punto';
+  const r = 1 + Math.random() * 2.5;
+  Object.assign(d.style, { width: r + 'px', height: r + 'px', left: Math.random() * 100 + '%', top: Math.random() * 55 + '%' });
+  $('#tel').prepend(d);
+}
+
+// ---- expresiones ----
+const EXPR = {
+  neutral:     { ojos: 'abiertos', boca: 'sonrisa',  cejas: [[0, 0], [0, 0]],     incl: 0,  mira: [0, 0] },
+  feliz:       { ojos: 'felices',  boca: 'feliz',    cejas: [[-5, 0], [-5, 0]],   incl: 3,  fx: 'brillos' },
+  sorprendida: { ojos: 'abiertos', boca: 'o',        cejas: [[-13, 0], [-13, 0]], incl: 0,  pup: .8 },
+  pensando:    { ojos: 'abiertos', boca: 'pensando', cejas: [[3, 4], [-11, -3]],  incl: -6, mira: [7, -8], fx: 'pregunta' },
+  agradecida:  { ojos: 'felices',  boca: 'sonrisa',  cejas: [[-3, 0], [-3, 0]],   incl: 4,  fx: 'corazones', rubor: .85 },
+  triste:      { ojos: 'abiertos', boca: 'triste',   cejas: [[-3, -12], [-3, 12]], incl: -3, mira: [0, 5], fx: 'lagrima' },
+};
+let expr = 'neutral';
+const mostrar = (el, si) => el.style.display = si ? '' : 'none';
+
+function ponerOjos(estado) {
+  for (const e of ['abiertos', 'cerrados', 'felices']) mostrar($('#ojos-' + e), e === estado);
+}
+function ponerBoca(nombre) {
+  $$('[data-boca]').forEach(g => mostrar(g, g.dataset.boca === nombre));
+}
+function setExpr(nombre) {
+  expr = nombre;
+  const E = EXPR[nombre];
+  ponerOjos(E.ojos);
+  if (!hablando) ponerBoca(E.boca);
+  for (const fx of ['corazones', 'brillos', 'pregunta', 'lagrima']) mostrar($('#fx-' + fx), E.fx === fx);
+  $('#rubor').setAttribute('opacity', E.rubor || .5);
+  $$('#expresiones button').forEach(b => b.classList.toggle('on', b.dataset.e === nombre));
+}
+for (const [n, etiqueta] of Object.entries({ neutral: 'Neutral', feliz: 'Feliz', sorprendida: 'Sorprendida', pensando: 'Pensando', agradecida: 'Agradecida', triste: 'Triste' })) {
+  const b = document.createElement('button');
+  b.textContent = etiqueta; b.dataset.e = n;
+  b.onclick = () => setExpr(n);
+  $('#expresiones').append(b);
+}
+
+// ---- accesorios ----
+for (const [id, etiqueta] of Object.entries({ corona: 'Corona', gafas: 'Gafas de corazón', vueltiao: 'Sombrero vueltiao' })) {
+  const b = document.createElement('button');
+  b.textContent = etiqueta;
+  b.setAttribute('aria-pressed', 'false');
+  b.onclick = () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    if (on && id !== 'gafas') { // corona y sombrero no caben juntos
+      const otro = id === 'corona' ? 'vueltiao' : 'corona';
+      mostrar($('#acc-' + otro), false);
+      $$('#accesorios button').forEach(x => { if (x.dataset.acc === otro) { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); } });
+    }
+    mostrar($('#acc-' + id), on);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+  };
+  b.dataset.acc = id;
+  $('#accesorios').append(b);
+}
+
+// ---- habla: una envolvente de volumen simulada o el volumen de un audio real ----
+let hablando = false, fuente = null, alTerminar = null;
+
+function envolvente(texto) { // sílabas de ~0,14 s con pausas entre palabras y frases
+  const env = [], palabras = [];
+  let t = 0;
+  for (const w of texto.split(/\s+/).filter(Boolean)) {
+    palabras.push({ w, t });
+    const sil = Math.max(1, Math.round(w.replace(/[^\wáéíóúñü]/gi, '').length / 2.6));
+    for (let i = 0; i < sil; i++) {
+      const d = .11 + Math.random() * .07;
+      env.push([t, t + d, .35 + Math.random() * .6]);
+      t += d + .03;
+    }
+    t += /[.!?…]$/.test(w) ? .32 : /[,;:]$/.test(w) ? .18 : .06;
+  }
+  return { env, palabras, total: t };
+}
+
+function subtitulo(palabras) {
+  $('#subt').innerHTML = '';
+  for (const p of palabras) {
+    const s = document.createElement('span');
+    s.className = 'w'; s.textContent = p.w + ' ';
+    $('#subt').append(s);
+  }
+}
+
+function decir(texto, nombreExpr = expr, fin) {
+  parar(false);
+  setExpr(nombreExpr);
+  const e = envolvente(texto);
+  subtitulo(e.palabras);
+  fuente = { tipo: 'sim', ...e, t0: performance.now() / 1000 };
+  hablando = true; alTerminar = fin;
+  if ($('#voz-nav').checked && 'speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = 'es-CO';
+    const voces = speechSynthesis.getVoices().filter(v => v.lang.startsWith('es'));
+    u.voice = voces.find(v => /salom|sabina|helena|paulina|female|mujer|google español/i.test(v.name)) || voces[0] || null;
+    u.rate = 1.05; u.pitch = 1.15;
+    fuente.voz = true;
+    u.onend = () => { if (fuente && fuente.voz) terminar(); };
+    speechSynthesis.speak(u);
+  }
+}
+
+function parar(volverNeutral = true) {
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (fuente && fuente.audio) fuente.audio.pause();
+  fuente = null; hablando = false; alTerminar = null;
+  ponerBoca(EXPR[expr].boca);
+  if (volverNeutral) { $('#subt').innerHTML = ''; $('#burbuja').classList.remove('ver'); $('#regalo').classList.remove('ver'); setExpr('neutral'); }
+}
+function terminar() {
+  const fin = alTerminar;
+  fuente = null; hablando = false; alTerminar = null;
+  ponerBoca(EXPR[expr].boca);
+  $$('#subt .w').forEach(w => w.classList.add('on'));
+  setTimeout(() => { if (!hablando) { setExpr('neutral'); $('#subt').innerHTML = ''; fin && fin(); } }, 1600);
+}
+
+function nivel(ahora) { // 0..1
+  if (!fuente) return 0;
+  if (fuente.tipo === 'audio') {
+    const buf = fuente.buf;
+    fuente.analizador.getFloatTimeDomainData(buf);
+    let s = 0; for (const x of buf) s += x * x;
+    return Math.min(1, Math.sqrt(s / buf.length) * 4.5);
+  }
+  let t = ahora - fuente.t0;
+  if (t > fuente.total) {
+    if (fuente.voz) { fuente.t0 = ahora; t = 0; } // la voz del navegador sigue: repetir el ritmo
+    else { terminar(); return 0; }
+  }
+  if (!fuente.voz) $$('#subt .w').forEach((w, i) => w.classList.toggle('on', fuente.palabras[i].t <= t));
+  else $$('#subt .w').forEach(w => w.classList.add('on'));
+  const seg = fuente.env.find(([a, b]) => t >= a && t <= b);
+  return seg ? seg[2] * Math.sin(Math.PI * (t - seg[0]) / (seg[1] - seg[0])) : 0;
+}
+
+$('#audio').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  parar(false);
+  const audio = new Audio(URL.createObjectURL(f));
+  const ctx = new AudioContext();
+  const an = ctx.createAnalyser(); an.fftSize = 1024;
+  ctx.createMediaElementSource(audio).connect(an); an.connect(ctx.destination);
+  fuente = { tipo: 'audio', audio, analizador: an, buf: new Float32Array(an.fftSize) };
+  hablando = true;
+  $('#subt').innerHTML = '';
+  audio.onended = () => terminar();
+  audio.play();
+  e.target.value = '';
+};
+
+// ---- escenas de ejemplo ----
+const COMENTARIOS = [
+  { u: '@juli_23', c: 'Hola Alma!! de dónde eres?', r: '¡Hola, Juli! Soy un personaje de inteligencia artificial, pero con corazón colombiano. ¿Tú desde dónde me escribes?', e: 'feliz' },
+  { u: '@pipe.rueda', c: 'cuál es tu comida favorita', r: 'Mmm… no puedo comer, pero si pudiera, arrancaría con una bandeja paisa. ¿Y la tuya, Pipe?', e: 'pensando' },
+  { u: '@laura_m', c: 'hoy cumplo años!!', r: '¿En serio? ¡Feliz cumpleaños, Laura! Chat, todos a mandarle buena energía.', e: 'sorprendida' },
+  { u: '@andres.v', c: 'me fue mal en el examen :(', r: 'Ay, Andrés, lo siento. Un examen no dice lo que vales. ¿De qué materia era?', e: 'triste' },
+];
+const REGALOS = [
+  { u: '@maria.f', g: 'una Rosa', r: '¡María, gracias por la rosa! Tú eras la que estaba aprendiendo guitarra, ¿cierto? ¿Cómo vas?', e: 'agradecida' },
+  { u: '@samu_co', g: 'un Sombrero', acc: 'vueltiao', r: '¡Uy, Samu, me pusiste el vueltiao! Ahora sí quedé bien costeña.', e: 'feliz' },
+];
+let ic = 0, ir = 0;
+$('#b-coment').onclick = () => {
+  const s = COMENTARIOS[ic++ % COMENTARIOS.length];
+  $('#regalo').classList.remove('ver');
+  $('#burbuja').innerHTML = `<b>${s.u}</b> ${s.c}`;
+  $('#burbuja').classList.add('ver');
+  setExpr('pensando');
+  setTimeout(() => decir(s.r, s.e, () => $('#burbuja').classList.remove('ver')), 900);
+};
+$('#b-regalo').onclick = () => {
+  const s = REGALOS[ir++ % REGALOS.length];
+  $('#burbuja').classList.remove('ver');
+  $('#regalo').textContent = `${s.u} envió ${s.g}`;
+  $('#regalo').classList.add('ver');
+  if (s.acc) $$('#accesorios button').find(b => b.dataset.acc === s.acc && b.getAttribute('aria-pressed') !== 'true')?.click();
+  decir(s.r, s.e, () => $('#regalo').classList.remove('ver'));
+};
+$('#b-parar').onclick = () => parar();
+$('#b-decir').onclick = () => decir($('#texto').value, expr === 'neutral' ? 'feliz' : expr);
+$('#texto').onkeydown = e => { if (e.key === 'Enter') $('#b-decir').click(); };
+
+// ---- bucle: respirar, parpadear, mirar, mover la boca ----
+const cab = [$('#cab-atras'), $('#cabeza')], cuerpo = $('#cuerpo');
+const cejas = [[$('#ceja-i'), 251, 258], [$('#ceja-d'), 349, 258]];
+const pupilas = $$('.pupila');
+const cur = { incl: 0, mira: [0, 0], pup: 1, cejas: [[0, 0], [0, 0]] };
+let parpadeo = 0, proxParpadeo = 2, mirada = [0, 0], proxMirada = 1, visema = 'sonrisa', proxVisema = 0, nivelSuave = 0;
+const suav = (a, b, k) => a + (b - a) * k;
+
+function cuadro(ms) {
+  const t = ms / 1000, E = EXPR[expr];
+
+  // parpadeo (solo con los ojos abiertos)
+  if (t > proxParpadeo && E.ojos === 'abiertos') { parpadeo = t; proxParpadeo = t + 2.2 + Math.random() * 3.8; if (Math.random() < .15) proxParpadeo = t + .3; }
+  ponerOjos(E.ojos === 'abiertos' && t - parpadeo < .12 ? 'cerrados' : E.ojos);
+
+  // miradas cortas al azar
+  if (t > proxMirada) { mirada = [(Math.random() - .5) * 6, (Math.random() - .5) * 4]; proxMirada = t + .8 + Math.random() * 2.5; }
+
+  // voz
+  const v = nivel(t);
+  nivelSuave = suav(nivelSuave, v, .5);
+  if (hablando && t > proxVisema) {
+    const n = nivelSuave;
+    visema = n < .07 ? E.boca === 'o' ? 'o' : 'sonrisa'
+      : n > .55 ? (Math.random() < .75 ? 'a' : 'o')
+      : n > .22 ? ['a', 'e', 'o', 'e'][Math.floor(Math.random() * 4)]
+      : 'e';
+    ponerBoca(visema);
+    proxVisema = t + .07;
+  }
+
+  // cabeza: inclinación de la expresión + vaivén + asentir al hablar
+  cur.incl = suav(cur.incl, E.incl || 0, .08);
+  const ang = cur.incl + Math.sin(t * .7) * 1.2 + (hablando ? Math.sin(t * 5) * nivelSuave * 2.5 : 0);
+  const dy = -Math.sin(t * 1.6) * 2 - (hablando ? nivelSuave * 3 : 0);
+  cab.forEach(g => g.setAttribute('transform', `rotate(${ang.toFixed(2)} 300 440) translate(0 ${dy.toFixed(2)})`));
+  cuerpo.setAttribute('transform', `translate(300 770) scale(1 ${(1 + Math.sin(t * 1.6) * .006).toFixed(4)}) translate(-300 -770)`);
+
+  // cejas
+  cejas.forEach(([el, cx, cy], i) => {
+    cur.cejas[i][0] = suav(cur.cejas[i][0], E.cejas[i][0], .15);
+    cur.cejas[i][1] = suav(cur.cejas[i][1], E.cejas[i][1], .15);
+    el.setAttribute('transform', `translate(0 ${cur.cejas[i][0].toFixed(2)}) rotate(${cur.cejas[i][1].toFixed(2)} ${cx} ${cy})`);
+  });
+
+  // pupilas
+  const m = E.mira || [0, 0];
+  cur.mira = [suav(cur.mira[0], m[0] + mirada[0], .12), suav(cur.mira[1], m[1] + mirada[1], .12)];
+  cur.pup = suav(cur.pup, E.pup || 1, .15);
+  pupilas.forEach(p => {
+    const cx = +p.dataset.cx, cy = +p.dataset.cy;
+    p.setAttribute('transform', `translate(${(cx + cur.mira[0]).toFixed(2)} ${(cy + cur.mira[1]).toFixed(2)}) scale(${cur.pup.toFixed(3)}) translate(${-cx} ${-cy})`);
+  });
+
+  requestAnimationFrame(cuadro);
+}
+setExpr('neutral');
+requestAnimationFrame(cuadro);
+</script>
+</body>
+</html>

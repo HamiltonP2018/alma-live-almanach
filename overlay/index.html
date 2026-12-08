@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>En vivo</title>
+<meta name="theme-color" content="#05071c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --noche: #05071c; --cian: #4CC9F0; --lila: #9D6BFF; --oro: #FFD60A; --blanco: #F6F7FF;
+    --vidrio: rgba(10, 16, 52, .5); --borde: rgba(120, 210, 255, .35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--noche); }
+  body { font-family: 'Nunito', sans-serif; color: var(--blanco); }
+
+  /* fixed: en el celular un escenario absolute de 1080 px ensancha la página y el navegador la muestra con zoom */
+  #escenario { position: fixed; left: 50%; top: 50%; width: 1080px; height: 1920px; transform-origin: center;
+               overflow: hidden; background: var(--noche); }
+
+  /* fondo: espacio con una rejilla que avanza, detrás del holograma */
+  #fondo { position: absolute; inset: 0;
+           background: radial-gradient(ellipse 70% 45% at 50% 38%, rgba(76,201,240,.22), transparent 70%),
+                       radial-gradient(ellipse 90% 50% at 50% 100%, rgba(157,107,255,.28), transparent 70%),
+                       linear-gradient(180deg, #05071c 0%, #0a0f35 55%, #120a38 100%); }
+  #estrellas { position: absolute; inset: 0; opacity: .8;
+               background-image: radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 78% 12%, #cfe9ff 50%, transparent 51%),
+                 radial-gradient(2px 2px at 88% 44%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 8% 58%, #d9c8ff 50%, transparent 51%),
+                 radial-gradient(2px 2px at 30% 6%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 62% 30%, #fff 50%, transparent 51%),
+                 radial-gradient(2px 2px at 94% 70%, #cfe9ff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 4% 84%, #fff 50%, transparent 51%);
+               animation: titilar 5s ease-in-out infinite alternate; }
+  @keyframes titilar { to { opacity: .35; } }
+  #rejilla { position: absolute; left: -50%; right: -50%; bottom: 0; height: 640px; transform-origin: bottom;
+             transform: perspective(520px) rotateX(62deg);
+             background-image: linear-gradient(rgba(76,201,240,.35) 2px, transparent 2px), linear-gradient(90deg, rgba(76,201,240,.35) 2px, transparent 2px);
+             background-size: 90px 90px; animation: avanzar 3s linear infinite;
+             mask-image: linear-gradient(to top, #000 10%, transparent 90%); -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 90%); }
+  @keyframes avanzar { to { background-position: 0 90px; } }
+
+  /* Alma: los clips de Veo van sobre negro; con «screen» el negro desaparece y queda solo la luz del holograma */
+  #alma { position: absolute; inset: 0; mix-blend-mode: screen; }
+  #alma video, #alma img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease; }
+  #alma .on { opacity: 1; }
+  #alma.glitch { animation: glitch .22s steps(3) 1; }
+  @keyframes glitch {
+    0% { transform: translateX(0); filter: none; }
+    33% { transform: translateX(-10px); filter: hue-rotate(40deg) saturate(1.6); }
+    66% { transform: translateX(8px) skewX(-2deg); filter: hue-rotate(-30deg); }
+    100% { transform: none; filter: none; }
+  }
+  /* líneas de escaneo encima de todo el holograma */
+  #scan { position: absolute; inset: 0; pointer-events: none; opacity: .18; mix-blend-mode: overlay;
+          background: repeating-linear-gradient(0deg, rgba(255,255,255,.25) 0 2px, transparent 2px 6px); }
+  /* personajes con aspecto real (estilo «real»): con «screen» el pelo oscuro y las sombras se vuelven transparentes,
+     así que el clip va normal, sin escaneo, con una sombra arriba y abajo para que se lean los textos */
+  #sombra { position: absolute; inset: 0; pointer-events: none; display: none;
+            background: linear-gradient(180deg, rgba(0,0,0,.5) 0, transparent 16%, transparent 58%, rgba(0,0,0,.6) 100%); }
+  .real #alma { mix-blend-mode: normal; }
+  .real #scan, .real #rejilla, .real #estrellas { display: none; }
+  .real #sombra { display: block; }
+
+  .vidrio { background: var(--vidrio); border: 2px solid var(--borde); border-radius: 34px; backdrop-filter: blur(8px);
+            box-shadow: 0 0 40px rgba(76,201,240,.18), inset 0 0 30px rgba(76,201,240,.08); text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+  .orbi { font-family: 'Orbitron', sans-serif; }
+
+  /* cabecera */
+  #cabecera { position: absolute; top: 140px; left: 60px; right: 60px; display: flex; justify-content: space-between; align-items: center; }
+  #ia { font-family: 'Orbitron'; font-weight: 600; font-size: 24px; letter-spacing: 4px; padding: 12px 26px; border-radius: 999px;
+        border: 2px solid var(--cian); color: var(--cian); background: rgba(5,7,28,.55); }
+  #nombre { font-family: 'Orbitron'; font-weight: 800; font-size: 40px; letter-spacing: 10px; color: #fff;
+            text-shadow: 0 0 18px var(--cian), 0 0 40px rgba(157,107,255,.8); }
+  #conexion { position: absolute; top: 212px; right: 64px; font-size: 18px; opacity: .55; }
+  /* la personalidad activa, si no es la base: «MODO ÁCIDA» bajo el nombre */
+  #modo { position: absolute; top: 196px; right: 60px; font-family: 'Orbitron'; font-weight: 600; font-size: 20px; letter-spacing: 4px;
+          color: #ff6fae; text-shadow: 0 0 12px rgba(255,111,174,.8); display: none; }
+  #modo.on { display: block; }
+  #modo.on ~ #conexion { top: 236px; }
+  #pista { position: absolute; top: 240px; left: 60px; font-size: 26px; font-weight: 800; padding: 10px 24px; border-radius: 999px;
+           background: rgba(5,7,28,.5); border: 1px solid rgba(255,255,255,.15); transition: opacity .5s; }
+  #pista.fuera { opacity: 0; }
+
+  /* muro de la fama: los 3 que más regalaron en este live */
+  #muro { position: absolute; top: 300px; right: 60px; width: 300px; padding: 16px 22px; border-radius: 26px; display: none; }
+  #muro h3 { font-family: 'Orbitron'; font-size: 16px; letter-spacing: 3px; color: var(--oro); margin-bottom: 8px; }
+  #muro li { list-style: none; display: flex; justify-content: space-between; gap: 10px; font-size: 24px; font-weight: 800; line-height: 1.5; }
+  #muro li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #muro li b { color: var(--oro); flex: none; }
+
+  /* lo que le escribieron: encima del pecho, debajo de la cara */
+  #burbuja { position: absolute; left: 70px; right: 70px; top: 1010px; padding: 24px 32px; display: flex; gap: 22px; align-items: flex-start;
+             opacity: 0; transform: translateY(30px); transition: opacity .35s, transform .35s; }
+  #burbuja.on { opacity: 1; transform: none; }
+  #burbuja .ini { flex: none; width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; font-family: 'Orbitron'; font-weight: 800;
+                  font-size: 32px; color: var(--noche); background: linear-gradient(135deg, var(--cian), var(--lila)); }
+  #burbuja .quien { font-weight: 900; font-size: 28px; color: var(--cian); }
+  #burbuja .texto { font-weight: 800; font-size: 34px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* subtítulos: aparecen palabra por palabra mientras habla */
+  #subt { position: absolute; left: 60px; right: 60px; top: 1220px; text-align: center; font-weight: 900; font-size: 54px; line-height: 1.22;
+          color: #fff; text-shadow: 0 0 14px rgba(76,201,240,.9), 0 4px 14px rgba(0,0,0,.9); transition: opacity .5s;
+          display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  #subt.fuera { opacity: 0; }
+  #subt span { opacity: 0; transition: opacity .12s; }
+  #subt span.v { opacity: 1; }
+  #subt span.ya { color: var(--oro); }
+
+  /* regalos */
+  #regalo { position: absolute; top: 380px; left: 50%; width: 760px; margin-left: -380px; padding: 26px 34px; display: flex; gap: 26px; align-items: center;
+            border-color: rgba(255,214,10,.6); box-shadow: 0 0 60px rgba(255,214,10,.35); opacity: 0; transform: translateY(-50px) scale(.9);
+            transition: opacity .35s, transform .35s cubic-bezier(.3,1.6,.6,1); }
+  #regalo.on { opacity: 1; transform: none; }
+  #regalo img { flex: none; width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 0 18px rgba(255,214,10,.7)); }
+  #regalo .quien { font-weight: 900; font-size: 40px; color: var(--oro); line-height: 1.1; }
+  #regalo .que { font-weight: 800; font-size: 32px; margin-top: 6px; }
+  #regalo.grande { box-shadow: 0 0 120px rgba(255,214,10,.7); animation: latir 1s ease-in-out infinite; }
+  @keyframes latir { 50% { transform: scale(1.04); } }
+
+  #grande { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .4s; }
+  #grande.on { opacity: 1; }
+  #grande div { font-family: 'Orbitron'; font-weight: 800; font-size: 76px; text-align: center; color: #fff; line-height: 1.15; letter-spacing: 3px;
+                text-shadow: 0 0 30px #ff5fa2, 0 0 60px var(--lila); }
+
+  #particulas { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  #particulas i { position: absolute; bottom: -80px; font-style: normal; animation: subir var(--d) ease-out forwards; }
+  @keyframes subir { to { transform: translate(var(--x), -2100px) rotate(var(--r)); opacity: 0; } }
+
+  /* elenco: abajo, pequeñito, con quién se puede hablar y cómo llamarlo */
+  #elenco { position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%); padding: 12px 26px 14px; border-radius: 30px;
+            text-align: center; transition: opacity .4s; }
+  #elenco .titulo { font-size: 20px; font-weight: 800; opacity: .85; margin-bottom: 8px; white-space: nowrap; }
+  #elenco .fichas { display: flex; gap: 22px; justify-content: center; }
+  #elenco .ficha { width: 118px; display: flex; flex-direction: column; align-items: center; gap: 4px; opacity: .72; transition: opacity .4s, transform .4s; }
+  #elenco img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255,255,255,.35); }
+  #elenco b { font-size: 19px; font-weight: 900; line-height: 1.1; white-space: nowrap; }
+  #elenco small { font-family: 'Orbitron'; font-size: 15px; font-weight: 600; color: var(--cian); letter-spacing: 1px; }
+  #elenco .al-aire { opacity: 1; transform: scale(1.08); }
+  #elenco .al-aire img { border-color: var(--oro); box-shadow: 0 0 22px rgba(255,214,10,.75); }
+  #elenco .al-aire small { color: var(--oro); }
+
+  #sonido { position: absolute; bottom: 330px; left: 50%; transform: translateX(-50%); font-size: 26px; font-weight: 800; padding: 12px 26px;
+            border-radius: 999px; background: rgba(255,214,10,.95); color: var(--noche); display: none; cursor: pointer; }
+
+  /* celular: el primer toque pide pantalla completa y activa la voz (fuera del escenario, para que cubra toda la pantalla) */
+  #empezar { position: fixed; inset: 0; z-index: 10; display: none; place-items: center; background: rgba(0,0,0,.6); cursor: pointer;
+             font: 800 28px 'Nunito', sans-serif; color: var(--blanco); }
+  #empezar.ver { display: grid; }
+</style>
+</head>
+<body>
+<div id="escenario">
+  <div id="fondo"></div><div id="estrellas"></div><div id="rejilla"></div>
+  <div id="alma"></div>
+  <div id="scan"></div>
+  <div id="sombra"></div>
+
+  <div id="cabecera"><div id="ia">✦ PERSONAJE IA</div><div id="nombre"></div></div>
+  <div id="modo"></div>
+  <div id="conexion"></div>
+  <div id="pista">💬 Escríbele en el chat</div>
+  <div id="muro" class="vidrio"><h3>MURO DE LA FAMA</h3><ul id="top"></ul></div>
+
+  <div id="burbuja" class="vidrio"><div class="ini"></div><div><div class="quien"></div><div class="texto"></div></div></div>
+  <div id="subt" class="fuera"></div>
+
+  <div id="regalo" class="vidrio"><img alt=""><div><div class="quien"></div><div class="que"></div></div></div>
+  <div id="grande"><div></div></div>
+  <div id="elenco" class="vidrio"><div class="titulo"></div><div class="fichas"></div></div>
+  <div id="particulas"></div>
+  <div id="sonido">🔇 Haz clic para activar la voz</div>
+</div>
+<div id="empezar">Toca para empezar</div>
+<audio id="voz" preload="auto"></audio>
+<script>
+const VERSION_OVERLAY = 1; // la del bot: un overlay viejo (otra pestaña olvidada) no le avisa cuándo termina de hablar
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const audio = $('#voz');
+// ?silencio: todo funciona igual pero sin voz (para mirar el overlay sin oírla)
+const silencio = new URLSearchParams(location.search).has('silencio');
+let ws, versionVista = 0;
+
+function escalar() {
+  const k = Math.min(innerWidth / 1080, innerHeight / 1920);
+  $('#escenario').style.transform = `translate(-50%, -50%) scale(${k})`;
+}
+addEventListener('resize', escalar); escalar();
+
+// ---- conexión con el bot ----
+(function conectar() {
+  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen = () => ws.send(JSON.stringify({ tipo: 'hola', version: VERSION_OVERLAY }));
+  ws.onmessage = m => {
+    const d = JSON.parse(m.data);
+    if (d.tipo === 'estado') estado(d);
+    else if (d.tipo === 'escuchando') escuchando(d);
+    else if (d.tipo === 'reaccion') reaccion(d);
+    else if (d.tipo === 'decir') decir(d);
+    else if (d.tipo === 'callar') callar();
+    else if (d.tipo === 'cambio') cambio(d);
+    else if (d.tipo === 'regalo') { colaRegalos.push(d); if (!mostrandoRegalo) siguienteRegalo(); }
+    else if (d.tipo === 'meta_likes') celebrar('¡META DE<br>LIKES! ❤️', '❤️💖💜', 50);
+  };
+  ws.onclose = () => setTimeout(conectar, 2000);
+})();
+
+let ultimoEstado = null;
+function estado(d) {
+  if (versionVista && d.version && d.version !== versionVista) return location.reload(); // se editó la página
+  versionVista = d.version;
+  ultimoEstado = d;
+  $('#conexion').textContent = d.conexion || '';
+  pintarElenco(d);
+  const yo = (d.elenco || []).find(p => p.id === d.personaje) || { nombre: d.nombre, estilo: 'holograma' };
+  // la personalidad, si no es la suya de siempre: «MODO ÁCIDA» bajo el nombre
+  const modo = yo.personalidad && d.personalidad !== yo.personalidad
+    ? (d.personalidades || []).find(p => p.id === d.personalidad)?.nombre.replace(/^Alma\s*/i, '') || '' : '';
+  $('#modo').textContent = modo ? `MODO ${modo.toUpperCase()}` : '';
+  $('#modo').classList.toggle('on', !!modo);
+  if (!enCambio) { ponerPersonaje(yo); prepararClips(d.personaje, d.clips || []); }
+  if (seFue && !d.pausada) volver(); // la reanudaron desde el panel
+  $('#muro').style.display = d.top.length ? 'block' : 'none';
+  $('#top').innerHTML = d.top.map((t, i) => `<li><span>${['🥇', '🥈', '🥉'][i]} ${esc(t.nombre)}</span><b>${t.monedas}</b></li>`).join('');
+}
+
+// ---- el personaje al aire y el elenco de abajo ----
+let elencoVisto = '', nombreAlAire = '';
+function ponerPersonaje(p) {
+  nombreAlAire = p.nombre || '';
+  $('#nombre').textContent = nombreAlAire.toUpperCase();
+  document.title = `${nombreAlAire} en vivo`;
+  $('#escenario').classList.toggle('real', p.estilo === 'real');
+}
+
+function pintarElenco(d) {
+  const chat = d.ajustes?.elegir_por_chat !== false;
+  const clave = JSON.stringify([d.elenco, d.personaje, chat]);
+  if (clave === elencoVisto) return;
+  elencoVisto = clave;
+  $('#elenco').style.display = (d.elenco || []).length > 1 ? '' : 'none';
+  $('#elenco .titulo').textContent = chat ? '🎭 Escribe en el chat con quién quieres hablar' : '🎭 Hoy en el live';
+  $('#elenco .fichas').innerHTML = (d.elenco || []).map(p => `<div class="ficha ${p.id === d.personaje ? 'al-aire' : ''}">
+    <img src="${esc(p.mini)}" alt=""><b>${esc(p.nombre)}</b>${chat ? `<small>!${esc(p.comando)}</small>` : ''}</div>`).join('');
+}
+
+// cambio en vivo: se despide el que estaba, entra el nuevo con su aparición y luego el bot lo hace saludar
+let enCambio = false;
+const terminaClip = (v, max) => new Promise(listo => {
+  const reloj = setTimeout(listo, max);
+  v.addEventListener('ended', () => { clearTimeout(reloj); listo(); }, { once: true });
+});
+async function cambio(d) {
+  enCambio = true;
+  if (hablando) { audio.pause(); terminar(); }
+  if (!seFue && videos.despedida && mostrar('despedida')) await terminaClip(videos.despedida, 7000);
+  seFue = false;
+  $('#alma').style.opacity = '';
+  ponerPersonaje(d);
+  prepararClips(d.a, d.clips || []);
+  celebrar(`🎭<br>${esc(d.nombre.toUpperCase())}<br>AL AIRE`, '✨🎭⭐', 16);
+  if (activo && activo === videos.aparicion) await terminaClip(videos.aparicion, 8500);
+  enCambio = false;
+  if (ws.readyState === 1) ws.send(JSON.stringify({ tipo: 'fin_cambio', id: d.id }));
+  if (ultimoEstado) estado(ultimoEstado); // por si cambió algo mientras tanto
+}
+
+// ---- clips del personaje ----
+// reposo y hablando-* se repiten en bucle; los demás (feliz, pensando, agradecida…) se ven una vez y vuelven solos.
+// Mientras suena la voz SIEMPRE se ve un clip de hablar (boca en movimiento, a la par de voz y subtítulos).
+// Las emociones son reacciones sin voz: antes de hablar (mientras se genera el audio) o al llegar un regalo.
+// Especiales: «aparicion» al abrir el overlay y al volver de una despedida, «celebracion» o un «glitch*» con los
+// regalos grandes, «despedida» al cerrar el live (se queda en negro hasta que la reanuden desde el panel).
+const ESPECIALES = ['aparicion', 'despedida', 'glitch', 'celebracion'];
+const videos = {};
+let clipsVistos = null, activo = null, nombreActivo = '', hablando = false, idHabla = null, seFue = false;
+
+function prepararClips(personaje, lista) {
+  const clave = personaje + ':' + lista.join();
+  if (clave === clipsVistos) return;
+  clipsVistos = clave;
+  $('#alma').innerHTML = '';
+  for (const k in videos) delete videos[k];
+  activo = null;
+  for (const n of lista) {
+    const v = document.createElement('video');
+    v.src = `/elenco/${personaje}/clips/${n}.mp4`;
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    v.loop = n === 'reposo' || n.startsWith('hablando');
+    v.onended = () => finClip(v);
+    $('#alma').append(v);
+    videos[n] = v;
+  }
+  if (!videos.reposo) { // sin clips: la imagen de referencia quieta
+    const img = document.createElement('img');
+    img.src = `/elenco/${personaje}/ref.jpg`; img.className = 'on'; img.onerror = () => img.remove();
+    $('#alma').append(img);
+  }
+  if (!mostrar('aparicion')) mostrar('reposo');
+}
+
+const alAzar = lista => lista[Math.floor(Math.random() * lista.length)];
+
+// con una respuesta triste habla con la cara empática y con una carcajada entre risas; si no, uno de hablar al azar
+// (el de risa solo entra al azar si la respuesta es alegre o burlona)
+const clipHablar = emocion => {
+  if (emocion === 'triste' && videos['hablando-empatica']) return 'hablando-empatica';
+  if (emocion === 'carcajada' && videos['hablando-risa']) return 'hablando-risa';
+  const risa = ['feliz', 'burlona'].includes(emocion);
+  const lista = Object.keys(videos).filter(n => n.startsWith('hablando') && n !== 'hablando-empatica'
+                                                && (risa || n !== 'hablando-risa'));
+  return lista.length ? alAzar(lista) : 'reposo';
+};
+
+const REACCIONES = ['feliz', 'sorprendida', 'agradecida', 'pensando', 'burlona', 'carcajada'];
+function reaccion(d) {
+  if (hablando || seFue || !REACCIONES.includes(d.emocion) || !videos[d.emocion]) return;
+  if (nombreActivo !== d.emocion) mostrar(d.emocion); // si ya estaba en ese gesto (p. ej. pensando), que siga
+}
+
+function mostrar(nombre) {
+  const v = videos[nombre];
+  if (!v) return false;
+  if (v === activo) return true;
+  if (!v.loop) v.currentTime = 0;
+  v.play().catch(() => {});
+  v.classList.add('on');
+  const viejo = activo;
+  activo = v; nombreActivo = nombre;
+  if (viejo) {
+    viejo.classList.remove('on');
+    setTimeout(() => { if (viejo !== activo) viejo.pause(); }, 450);
+  }
+  $('#alma').classList.remove('glitch'); void $('#alma').offsetWidth; $('#alma').classList.add('glitch');
+  return true;
+}
+
+function finClip(v) {
+  if (v !== activo || v === videos.despedida) return; // tras la despedida se queda el último cuadro: negro
+  mostrar(hablando ? clipHablar() : 'reposo');
+}
+
+function despedirse() {
+  seFue = true;
+  if (!mostrar('despedida')) $('#alma').style.opacity = 0;
+}
+
+function volver() {
+  seFue = false;
+  $('#alma').style.opacity = '';
+  if (!mostrar('aparicion')) mostrar('reposo');
+}
+
+// ---- turno: lo que le escribieron ----
+let ocultarBurbuja;
+function escuchando(d) {
+  clearTimeout(ocultarBurbuja);
+  const texto = { comentario: d.texto, regalo: `🎁 envió ${d.texto}`, visita: '👋 volvió al live', vetado: d.texto,
+                  seguir: `💖 ${d.texto} empezó a seguir`, cambio: d.texto }[d.clase];
+  if (!d.quien || !texto) $('#burbuja').classList.remove('on');
+  else {
+    $('#burbuja .ini').textContent = d.quien.trim()[0]?.toUpperCase() || '?';
+    $('#burbuja .quien').textContent = d.quien;
+    $('#burbuja .texto').textContent = texto;
+    $('#burbuja').classList.add('on');
+  }
+  if (d.pregunta && !hablando) mostrar('pensando');
+}
+
+// ---- turno: lo que contesta ----
+let reloj = 0, inicioHabla = 0, marcas = [], palabrasEl = [], ocultarSubt;
+function decir(d) {
+  idHabla = d.id; hablando = true; despedidaAlTerminar = d.emocion === 'despedida';
+  if (seFue) volver();
+  mostrar(clipHablar(d.emocion));
+
+  // subtítulos: las palabras del texto con los tiempos que da la voz (si no cuadran, repartidos)
+  clearTimeout(ocultarSubt);
+  const tokens = d.texto.split(/\s+/).filter(Boolean);
+  const t = (d.palabras || []).map(p => p[0]);
+  marcas = tokens.map((_, i) => t.length === tokens.length ? t[i]
+    : t.length > 1 ? t[Math.round(i * (t.length - 1) / Math.max(1, tokens.length - 1))]
+    : i * (d.duracion - .6) / tokens.length);
+  $('#subt').innerHTML = tokens.map(w => `<span>${esc(w)}</span> `).join('');
+  palabrasEl = [...$('#subt').children];
+  $('#subt').classList.remove('fuera');
+
+  inicioHabla = performance.now();
+  conAudio = !!d.audio;
+  if (d.audio) {
+    audio.src = d.audio;
+    audio.muted = silencio || sinSonido;
+    audio.onended = terminar;
+    audio.play().catch(() => { // el navegador no deja sonar sin un clic: sigue sin voz y lo avisa
+      sinSonido = true; $('#sonido').style.display = silencio ? 'none' : 'block';
+      audio.muted = true; audio.play().catch(() => { conAudio = false; setTimeout(terminar, d.duracion * 1000); });
+    });
+  } else {
+    setTimeout(() => idHabla === d.id && terminar(), d.duracion * 1000);
+  }
+  cancelAnimationFrame(reloj);
+  reloj = requestAnimationFrame(avanzarSubt);
+}
+
+let sinSonido = false, despedidaAlTerminar = false, conAudio = false;
+$('#sonido').onclick = () => { sinSonido = false; audio.muted = silencio; $('#sonido').style.display = 'none'; };
+document.addEventListener('click', () => { if (sinSonido) $('#sonido').onclick(); });
+
+function avanzarSubt() {
+  // con audio, el reloj es el del audio (no se adelanta mientras carga); sin audio, el tiempo transcurrido
+  const ahora = conAudio ? audio.currentTime : (performance.now() - inicioHabla) / 1000;
+  let ultima = -1;
+  palabrasEl.forEach((el, i) => { if (marcas[i] <= ahora + .05) { el.classList.add('v'); ultima = i; } });
+  palabrasEl.forEach((el, i) => el.classList.toggle('ya', i === ultima && hablando));
+  if (hablando) reloj = requestAnimationFrame(avanzarSubt);
+}
+
+function terminar() {
+  if (!hablando) return;
+  hablando = false;
+  palabrasEl.forEach(el => el.classList.add('v'));
+  palabrasEl.forEach(el => el.classList.remove('ya'));
+  if (ws.readyState === 1) ws.send(JSON.stringify({ tipo: 'fin_habla', id: idHabla }));
+  if (despedidaAlTerminar) despedirse();
+  else if (activo && activo.loop) mostrar('reposo'); // un clip de emoción termina su gesto y vuelve solo
+  ocultarSubt = setTimeout(() => $('#subt').classList.add('fuera'), 1600);
+  ocultarBurbuja = setTimeout(() => $('#burbuja').classList.remove('on'), 1600);
+}
+
+function callar() {
+  audio.pause();
+  terminar();
+  $('#subt').classList.add('fuera');
+  $('#burbuja').classList.remove('on');
+}
+
+// ---- regalos: en fila, uno tras otro ----
+const colaRegalos = [];
+let mostrandoRegalo = false;
+function siguienteRegalo() {
+  const d = colaRegalos.shift();
+  if (!d) { mostrandoRegalo = false; return; }
+  mostrandoRegalo = true;
+  const caja = $('#regalo');
+  caja.querySelector('img').src = d.imagen || '';
+  caja.querySelector('img').style.display = d.imagen ? '' : 'none';
+  caja.querySelector('.quien').textContent = d.nombre;
+  caja.querySelector('.que').textContent = `envió ${d.regalo}${d.cantidad > 1 ? ' ×' + d.cantidad : ''}`;
+  caja.classList.toggle('grande', d.grande);
+  caja.classList.add('on');
+  lluvia(d.grande ? '✨💛⭐💖' : '💖✨', d.grande ? 60 : 18);
+  // reacción al regalo, solo si no está hablando: el grande celebra o «sobrecarga» el holograma, los demás corazón con las manos
+  const grandes = Object.keys(videos).filter(n => n === 'celebracion' || n.startsWith('glitch'));
+  if (!hablando && !seFue) mostrar(d.grande && grandes.length ? alAzar(grandes) : 'agradecida');
+  setTimeout(() => { caja.classList.remove('on'); setTimeout(siguienteRegalo, 400); }, d.grande ? 4500 : 3200);
+}
+
+function lluvia(simbolos, n) {
+  const caja = $('#particulas');
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i');
+    p.textContent = [...simbolos][i % [...simbolos].length];
+    p.style.left = Math.random() * 100 + '%';
+    p.style.fontSize = 34 + Math.random() * 50 + 'px';
+    p.style.setProperty('--x', (Math.random() * 300 - 150) + 'px');
+    p.style.setProperty('--r', (Math.random() * 360 - 180) + 'deg');
+    p.style.setProperty('--d', 2.8 + Math.random() * 2.2 + 's');
+    p.style.animationDelay = Math.random() * 1.2 + 's';
+    caja.append(p);
+    setTimeout(() => p.remove(), 6500);
+  }
+}
+
+function celebrar(html, simbolos, n) {
+  $('#grande div').innerHTML = html;
+  $('#grande').classList.add('on');
+  if (n) lluvia(simbolos, n);
+  setTimeout(() => $('#grande').classList.remove('on'), 3000);
+}
+
+// ---- pista que rota ----
+const PISTAS = [n => `💬 Escríbele a ${n} en el chat`, n => `🧠 ${n} se acuerda de ti la próxima vez`,
+                () => '🧽 Escribe !olvidame y te borra de su memoria',
+                () => ultimoEstado?.ajustes?.elegir_por_chat !== false && (ultimoEstado?.elenco || []).length > 1
+                  ? `🎭 Cambia de personaje: ${ultimoEstado.elenco.map(p => '!' + p.comando).join('  ')}` : ''];
+let pista = 0;
+const pintarPista = () => { $('#pista').textContent = PISTAS[pista](nombreAlAire || 'Alma') || PISTAS[0](nombreAlAire || 'Alma'); };
+setInterval(() => {
+  $('#pista').classList.add('fuera');
+  setTimeout(() => { pista = (pista + 1) % PISTAS.length; pintarPista(); $('#pista').classList.remove('fuera'); }, 500);
+}, 9000);
+
+// ---- celular: pantalla completa y pantalla siempre encendida para transmitir con «Juegos móviles» ----
+// Solo en una pestaña propia con pantalla táctil: OBS y las vistas del panel y del simulador no lo necesitan.
+const enCelular = window.top === window && matchMedia('(pointer: coarse)').matches;
+let wakeLock = null;
+async function mantenerEncendida() {
+  try { if (!wakeLock && navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+  if (wakeLock) wakeLock.onrelease = () => { wakeLock = null; };
+}
+async function pantallaCompleta() {
+  const pedir = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+  if (!document.fullscreenElement && !document.webkitFullscreenElement && pedir) {
+    try { await pedir.call(document.documentElement, { navigationUI: 'hide' }); } catch {}
+  }
+  try { await screen.orientation.lock('portrait'); } catch {}
+  mantenerEncendida();
+}
+if (enCelular) {
+  addEventListener('pointerdown', pantallaCompleta);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && mantenerEncendida());
+  $('#empezar').classList.add('ver');
+  $('#empezar').addEventListener('click', () => {
+    $('#empezar').classList.remove('ver');
+    if (sinSonido) $('#sonido').onclick();
+  });
+}
+</script>
+</body>
+</html>
