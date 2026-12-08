@@ -30,7 +30,7 @@ El público cambia de personaje escribiendo `!alma`, `!celeste` o `!aurelio` en 
 
 ## ¿Qué hace?
 
-| | |
+| Función | Cómo funciona |
 |---|---|
 | 💬 **Contesta el chat con voz** | El cerebro (Groq, con respaldos) escribe la respuesta y edge-tts le pone voz, con subtítulos palabra a palabra |
 | 🧠 **Memoria** | Se acuerda de cada persona de un live a otro (SQLite). `!olvidame` borra lo que sabe de ti |
